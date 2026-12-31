@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Method and sources | RentATL</title>
+<meta name="description" content="How the RentATL model works in plain words, what it assumes, what it leaves out and where the numbers come from.">
+<meta name="theme-color" content="#141111">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script src="data.js" defer></script>
+<script src="model.js" defer></script>
+<script src="site.js" defer></script>
+<script src="method.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="index.html">RentATL</a>
+  <nav class="menu" aria-label="Main">
+    <a href="index.html">Home</a>
+    <a href="simulator.html">Simulator</a>
+    <a href="your-rent.html">Your rent</a>
+    <a href="who-decides.html">Who decides</a>
+  </nav>
+</header>
+
+<main id="main">
+<div class="wrap intro">
+  <h1>Method</h1>
+  <p class="lede">RentATL compares choices. It does not say what will happen. Here is how it gets its numbers, and where they fall short.</p>
+</div>
+<div class="wrap" style="padding-bottom:clamp(56px,8vw,112px)"><div class="facts">
+  <section><h2>How it works</h2><div>
+    <p>The model builds 200 example renter households for each county, 2,200 in all. They are spread around that county's real median rent and the real share of income its renters spend. The median is the middle value: half are above it and half are below.</p>
+    <p>Each example stands for many real households. One in a large county stands for more than one in a small county.</p>
+    <p>Moving a slider changes the examples' income, their rent or the aid they get. Then the model counts again how many pay over 30% and over 50% of income.</p>
+  </div></section>
+  <section><h2>What it assumes</h2><div><dl>
+    <dt>Rental aid</dt><dd>Aid pays all rent above 30% of income, for households earning up to $57,100. That is about half of the metro area's median income for a family of four in 2025. Office costs are left out.</dd>
+    <dt>More homes</dt><dd>New homes lower every rent by the same percent. Research disagrees on how much, so you choose. The 0.1% setting follows a New York study of rents near new buildings. The other two are our assumptions.</dd>
+    <dt>Higher pay</dt><dd>The raise applies in full up to $50,000 of household income and fades out by $70,000. It treats all income as wages and assumes no jobs are lost, so it is a best case.</dd>
+    <dt>Example bills</dt><dd>A bill only moves the same sliders. We chose each setting. The model does not read or score the bill.</dd>
+  </dl></div></section>
+  <section><h2>What it leaves out</h2><div><ul>
+    <li>People moving between counties, and rents rising because of aid.</li>
+    <li>The years it takes to build homes, and any public cost of building.</li>
+    <li>Home values, traffic, school crowding, health and homelessness. A plan could change all of these.</li>
+    <li>Real differences between households with similar incomes, such as family size.</li>
+    <li>Differences inside a county. Fulton has both very high and very low rents.</li>
+  </ul></div></section>
+  <section><h2>How close is it to the Census?</h2><div>
+    <p>This compares the model's starting point with what the Census Bureau found. The Census share leaves out renters whose share of income could not be calculated.</p>
+    <table class="check"><thead><tr><th scope="col">Renters over the 30% line</th><th scope="col">Model</th><th scope="col">Census</th></tr></thead><tbody id="check"></tbody></table>
+    <p class="note">The Census counts 30% or more. The model counts over 30%.</p>
+  </div></section>
+  <section><h2>Sources</h2><div><ul>
+    <li><b>County figures:</b> U.S. Census Bureau, <a href="https://data.census.gov/table/ACSDT5Y2024.B25070">American Community Survey 5-year estimates, 2020 to 2024</a>. Tables B25064 (rent), B25070 and B25071 (rent as a share of income), B25003 (renters), B11001 (households) and B25001 (homes). Read from the Census API on December 30, 2026.</li>
+    <li><b>Metro shares over 30% and 50%, used to set the spread of households:</b> <a href="https://docs.google.com/spreadsheets/d/1yL9E54UqaOBmxeZyXm5u5_e7sqelpHOb8PX8etGwY1U/edit?gid=1191945785">Harvard Joint Center for Housing Studies</a>, 2023.</li>
+    <li><b>How rent responds to new homes:</b> <a href="https://furmancenter.org/files/Supply_Skepticism_-_Working_Brief_1.pdf">NYU Furman Center</a>, which summarizes Li (2022).</li>
+    <li><b>Metro cost burden in 2025:</b> <a href="https://atlantaregional.org/news/33n/housing-costs-in-metro-atlanta-whos-feeling-the-squeeze/">Atlanta Regional Commission</a>.</li>
+    <li><b>Bills and laws:</b> linked beside each one on <a href="who-decides.html">Who decides</a>.</li>
+    <li><b>Fonts:</b> Barlow by Jeremy Tribby, under the <a href="fonts/OFL.txt">SIL Open Font License</a>.</li>
+  </ul></div></section>
+  <section><h2>How it was made</h2><div>
+    <p>Built with AI assistance.</p>
+    <p>The site has no accounts, cookies or tracking. Your plan is saved only in your own browser.</p>
+  </div></section>
+</div></div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div>
+      <p>Made by Sumedha Annepu. Contact: <a href="mailto:aadityasai.kalyankar@gmail.com">aadityasai.kalyankar@gmail.com</a></p>
+      <p>Results are estimates for comparing choices. Built with AI assistance.</p>
+    </div>
+    <div class="links"><a href="method.html" aria-current="page">Method and sources</a></div>
+  </div>
+</footer>
+</body>
+</html>

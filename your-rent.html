@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your rent | RentATL</title>
+<meta name="description" content="See the share of income a household spends on rent today and under each example plan. Nothing you type is sent anywhere.">
+<meta name="theme-color" content="#141111">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script src="data.js" defer></script>
+<script src="model.js" defer></script>
+<script src="site.js" defer></script>
+<script src="your-rent.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="index.html">RentATL</a>
+  <nav class="menu" aria-label="Main">
+    <a href="index.html">Home</a>
+    <a href="simulator.html">Simulator</a>
+    <a href="your-rent.html" aria-current="page">Your rent</a>
+    <a href="who-decides.html">Who decides</a>
+  </nav>
+</header>
+
+<main id="main">
+<div class="wrap intro">
+  <h1>Your rent</h1>
+  <p class="lede">How much of your income goes to rent? Many housing programs use 30% as the line. Above it, there may be too little left for everything else.</p>
+</div>
+
+<section class="wrap split">
+  <form id="mine" class="fields" aria-label="Your income and rent">
+    <label for="inc">Yearly household income, before taxes ($)<input id="inc" type="number" inputmode="numeric" min="0" step="any" autocomplete="off"></label>
+    <label for="rent">Monthly rent and utilities ($)<input id="rent" type="number" inputmode="numeric" min="0" step="any" autocomplete="off"></label>
+    <p class="note"><b>Nothing you type here is sent anywhere.</b> It stays in this browser tab and is forgotten when you close it.</p>
+    <p class="note" id="example">These are example numbers. Change them to yours.</p>
+  </form>
+  <div class="sign verdict" aria-live="polite" id="verdict"><noscript><p>This page needs JavaScript to do the math.</p></noscript></div>
+</section>
+
+<section class="wrap block" style="padding-top:clamp(56px,8vw,112px)">
+  <h2>The same household under each plan</h2>
+  <p class="keys"><span><i style="background:var(--bar)"></i>Share of income spent on rent</span><span><i style="width:0;height:20px;border-left:2px dashed var(--ink)"></i>30% line</span></p>
+  <div id="compare" class="rows lined"></div>
+  <p class="note" id="compare-note" style="margin-top:20px"></p>
+  <p style="margin-top:28px"><a class="button" href="simulator.html">Change my plan</a></p>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div>
+      <p>Made by Sumedha Annepu. Contact: <a href="mailto:aadityasai.kalyankar@gmail.com">aadityasai.kalyankar@gmail.com</a></p>
+      <p>Results are estimates for comparing choices. Built with AI assistance.</p>
+    </div>
+    <div class="links"><a href="method.html">Method and sources</a></div>
+  </div>
+</footer>
+</body>
+</html>
