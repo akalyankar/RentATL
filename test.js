@@ -61,6 +61,43 @@ for (const f of pages) {
   for (const [, u] of h.matchAll(/(?:href|src)="([^"#:]+)(?:#[^"]*)?"/g)) assert(fs.existsSync(path.join(__dirname, u)), `${f}: broken link ${u}`);
 }
 
+// Every aided household is counted once: aid never exceeds the household, the slots add up,
+// and the four groups on the map add back to every renter.
+const Dots = require("./dots.js");
+for (const p of [{ aid: 50000 }, { aid: 50000, target: "closest" }, { aid: 123456, homes: 7, wages: 12 }, { aid: 320000 }]) {
+  const r = run(p);
+  assert(r.after.every(h => h.aided >= 0 && h.aided <= h.weight + 1e-6));
+  assert(Math.abs(r.after.reduce((s, h) => s + h.aided, 0) - r.aided) < 1e-3);
+  assert(Math.abs(Dots.groups(r).reduce((s, n) => s + n, 0) - r.renters) < 1e-3);
+  assert(Dots.groups(r).every(n => n >= -1e-6));
+}
+// More aid never raises the number of burdened renters.
+for (const target of ["lowest", "closest"]) for (const other of [{}, { homes: 10 }, { wages: 15 }, { homes: 15, response: 1, wages: 30 }]) {
+  let last = run(other);
+  for (let aid = 5000; aid <= 320000; aid += 5000) {
+    const r = run({ ...other, target, aid });
+    assert(r.over <= last.over + 1e-6 && r.severe <= last.severe + 1e-6, `${target} ${aid}`);
+    last = r;
+  }
+}
+
+// Dots: one for each 100 renters, inside the right county, matching the model closely.
+const dots = Dots.build(C), shapes = C.map(Dots.outline);
+console.log("Dots:", dots.length);
+assert(Math.abs(dots.length - base.renters / 100) < 6);
+assert(dots.every(d => Dots.inside(shapes[d.county], d.x, d.y) && H[d.house].county === d.county));
+for (const p of [{}, { aid: 50000 }, { aid: 50000, target: "closest" }, { homes: 10, wages: 10 }]) {
+  const r = run(p), seen = [0, 0, 0, 0];
+  Dots.states(dots, r, M).forEach(s => seen[s]++);
+  Dots.groups(r).forEach((n, i) => assert(Math.abs(seen[i] / dots.length - n / r.renters) < 0.006, `${JSON.stringify(p)} group ${i}`));
+}
+
+// Shared links carry the plan and nothing else, and survive a round trip.
+for (const p of [Site.NONE, Site.PRESETS.mix.plan, { aid: 70000, target: "closest", homes: 2.5, response: 1, wages: 9 }]) assert.deepStrictEqual(Site.fromLink(Site.toLink(p)), { ...Site.NONE, ...p });
+assert.strictEqual(Site.fromLink("#main"), null);
+assert.deepStrictEqual(Site.fromLink("#aid=1e99&homes=abc&pay=-4&fall=9&first=<script>"), { ...Site.NONE, aid: Site.LIMITS.aid });
+assert(!/inc|rent/.test(Site.toLink(Site.PRESETS.mix.plan)));
+
 // Bills may only move the model's own sliders, within the sliders' limits.
 const BILLS = require("./bills.js"), limits = Site.LIMITS;
 for (const b of BILLS) {

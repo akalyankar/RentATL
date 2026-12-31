@@ -85,7 +85,7 @@ function simulate(households, counties, plan) {
     if (ratio > SEVERE) t.severe += left;
   }
   const total = byCounty.reduce((s, t) => ({ renters: s.renters + t.renters, over: s.over + t.over, severe: s.severe + t.severe }), { renters: 0, over: 0, severe: 0 });
-  return { ...total, byCounty, aidCost, payCost, rentSaved, aided: plan.aid - slots, homes: counties.reduce((s, c) => s + c.units, 0) * plan.homes / 100 };
+  return { ...total, byCounty, after, aidCost, payCost, rentSaved, aided: plan.aid - slots, homes: counties.reduce((s, c) => s + c.units, 0) * plan.homes / 100 };
 }
 
 const Model = { buildHouseholds, simulate, raisedIncome, newRent, zScore, LINE, SEVERE, AID_INCOME_CAP };

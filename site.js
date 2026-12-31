@@ -27,14 +27,39 @@ const Site = (() => {
   }
 
   // Storage can be blocked. The page still works, it just forgets the plan.
+  // A shared link carries the plan after the # sign. Browsers never send that part to a server.
+  // Income and rent are never part of it.
+  const toLink = p => "#" + new URLSearchParams({ aid: p.aid, first: p.target, homes: p.homes, fall: p.response, pay: p.wages });
+  function fromLink(hash) {
+    const q = new URLSearchParams(String(hash || "").replace(/^#/, ""));
+    if (!["aid", "homes", "pay"].some(k => q.has(k))) return null;
+    const n = k => q.get(k) ? Number(q.get(k)) : NaN;
+    return clean({ aid: n("aid"), target: q.get("first"), homes: n("homes"), response: n("fall"), wages: n("pay") });
+  }
+
   function load() {
+    const linked = !node && fromLink(location.hash);
+    if (linked) {
+      // Once saved, tidy the address so a later change and reload don't bring the old plan back.
+      if (save(linked)) try { history.replaceState(null, "", location.pathname + location.search); } catch {}
+      return { plan: linked, bill: "", linked: true };
+    }
     try {
       const s = JSON.parse(localStorage.getItem(KEY));
       return { plan: clean(s && s.plan), bill: s && typeof s.bill === "string" ? s.bill : "" };
     } catch { return { plan: { ...NONE }, bill: "" }; }
   }
   function save(plan, bill = "") {
-    try { localStorage.setItem(KEY, JSON.stringify({ plan, bill })); return true; } catch { return false; }
+    try { localStorage.setItem(KEY, JSON.stringify({ plan, bill })); return true; } catch {}
+    // Storage is blocked, so carry the plan in the links between pages instead.
+    if (!node) {
+      document.querySelectorAll('a[href]').forEach(a => {
+        const page = a.getAttribute("href").match(/^([\w-]+\.html)(#aid=.*)?$/);
+        if (page) a.setAttribute("href", page[1] + toLink(plan));
+      });
+      try { history.replaceState(null, "", toLink(plan)); } catch {}
+    }
+    return false;
   }
 
   const households = model.buildHouseholds(counties);
@@ -58,6 +83,16 @@ const Site = (() => {
   const money = (n, short) => n >= 999.5e6 ? `$${(n / 1e9).toFixed(1)}${short ? "B" : " billion"}`
     : n >= 5e5 ? `$${num(n / 1e6)}${short ? "M" : " million"}` : n > 0 ? "under $1 million" : "$0";
 
-  return { NONE, LIMITS, PRESETS, counties, model, clean, load, save, run, base, same, reach, num, about, share, money };
+  // The plan in a few words, such as "Aid for 50,000 households, lowest incomes first".
+  function describe(p) {
+    const parts = [];
+    if (p.aid) parts.push(`aid for ${num(run(p).aided)} households, ${p.target === "closest" ? "smallest gaps" : "lowest incomes"} first`);
+    if (p.homes) parts.push(`${p.homes}% more homes`);
+    if (p.wages) parts.push(`${p.wages}% higher pay for lower earners`);
+    const s = parts.join("; ");
+    return s ? s[0].toUpperCase() + s.slice(1) : "";
+  }
+
+  return { NONE, LIMITS, PRESETS, counties, model, clean, load, save, toLink, fromLink, describe, run, base, same, reach, num, about, share, money };
 })();
 if (typeof module !== "undefined") module.exports = Site;

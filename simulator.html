@@ -12,6 +12,7 @@
 <script src="data.js" defer></script>
 <script src="model.js" defer></script>
 <script src="site.js" defer></script>
+<script src="dots.js" defer></script>
 <script src="bills.js" defer></script>
 <script src="simulator.js" defer></script>
 </head>
@@ -95,28 +96,43 @@
   </form>
 
   <section class="place" aria-labelledby="map-title">
-    <h2 id="map-title"></h2>
-    <div class="views">
-      <div class="seg" id="measure" role="group" aria-label="What the map and bars show">
-        <button type="button" data-measure="over">Over 30%</button><button type="button" data-measure="severe">Over 50%</button>
-      </div>
+    <div class="place-top">
+      <h2 id="map-title">Who it reaches</h2>
       <div class="seg" id="when" role="group" aria-label="Map view">
         <button type="button" data-when="today">Today</button><button type="button" data-when="plan">Your plan</button>
       </div>
     </div>
-    <svg id="map" viewBox="-6 -6 612 768" role="group" aria-labelledby="map-title"></svg>
-    <div class="scale" aria-hidden="true"><span>0%</span><i id="ramp"></i><span>70% of renters</span></div>
-    <div class="county">
-      <div class="county-top"><label for="county">County details</label><select id="county"></select></div>
-      <p id="detail"></p>
+    <div class="dotmap">
+      <canvas id="dots" role="img" aria-label="Map of metro Atlanta made of dots. The same information is in the list and table on this page."></canvas>
+      <div>
+        <dl class="legend" id="legend"></dl>
+        <p class="note">Each dot is 100 renter households. <b>Dots are examples, not real people or addresses.</b></p>
+      </div>
+    </div>
+    <div class="example">
+      <div class="example-top">
+        <label for="county">Example household in</label><select id="county"></select>
+        <span class="steps"><button type="button" class="step" data-step="-1">Lower income</button><button type="button" class="step" data-step="1">Higher income</button></span>
+      </div>
+      <div id="example" aria-live="polite"></div>
+      <p class="note">Tap any dot to see its example household.</p>
     </div>
   </section>
 </div>
 
 <section class="wrap block">
-  <h2 id="bars-title"></h2>
+  <div class="bars-top">
+    <h2 id="bars-title"></h2>
+    <div class="seg" id="measure" role="group" aria-label="What the bars show">
+      <button type="button" data-measure="over">Over 30%</button><button type="button" data-measure="severe">Over 50%</button>
+    </div>
+  </div>
   <p class="keys"><span><i style="background:var(--pale)"></i>Today</span><span><i style="background:var(--bar)"></i>Your plan</span></p>
   <div id="bars" class="rows"></div>
+  <details class="more">
+    <summary>See every county as a table</summary>
+    <div class="scroller" tabindex="0" role="region" aria-label="County table"><table class="check wide" id="table"></table></div>
+  </details>
 </section>
 
 <section class="wrap block">
@@ -132,7 +148,9 @@
     <h2>Your plan in words</h2>
     <div>
       <p class="lede" id="summary"></p>
-      <button type="button" class="button" id="copy">Copy my plan</button>
+      <p class="actions"><button type="button" class="button" id="share">Copy a link to my plan</button><button type="button" class="button quiet" id="copy">Copy the words</button></p>
+      <p>The link holds only your slider settings. It never includes an income or rent.</p>
+      <input id="by-hand" type="text" readonly hidden aria-label="Copy this by hand">
       <p class="sr" id="copied" role="status"></p>
     </div>
   </div>
@@ -142,7 +160,7 @@
 <footer class="foot">
   <div class="wrap">
     <div>
-      <p>Made by Sumedha Annepu. Contact: <a href="mailto:aadityasai.kalyankar@gmail.com">aadityasai.kalyankar@gmail.com</a></p>
+      <p>Made by Sumedha Annepu. Contact: <a href="mailto:sumedhaannepu@gmail.com">sumedhaannepu@gmail.com</a> or <a href="mailto:aadityasai.kalyankar@gmail.com">aadityasai.kalyankar@gmail.com</a></p>
       <p>Results are estimates for comparing choices. Built with AI assistance.</p>
     </div>
     <div class="links"><a href="method.html">Method and sources</a></div>

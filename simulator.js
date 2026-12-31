@@ -2,32 +2,54 @@
 {
   const $ = id => document.getElementById(id), all = q => [...document.querySelectorAll(q)];
   const { counties, NONE, PRESETS, run, base, same, num, about, share, money } = Site;
-  let { plan, bill } = Site.load();
-  let measure = "over", when = "plan", picked = 7, speak;
-  const LINE = { over: "30%", severe: "50%" };
+  let { plan, bill, linked } = Site.load();
+  let measure = "over", when = "plan", picked = 7, chosen = -1, speak;
+  const LINE = { over: "30%", severe: "50%" }, TOP = 70;
   const frac = (t, k = measure) => 100 * t[k] / t.renters;
   const helpedBy = r => Math.max(0, base.over - r.over);
 
-  // Pale to red to dark red, on a fixed scale from 0% to 70% so colors always mean the same thing.
-  const STOPS = [[0, [253, 234, 231]], [45, [196, 18, 47]], [70, [74, 5, 18]]], TOP = 70;
-  const shade = p => {
-    const v = Math.max(0, Math.min(TOP, p)), k = v <= STOPS[1][0] ? 0 : 1, [x, a] = STOPS[k], [y, b] = STOPS[k + 1];
-    return a.map((n, i) => Math.round(n + (b[i] - n) * (v - x) / (y - x)));
-  };
-  const inkOn = rgb => {
-    const [r, g, b] = rgb.map(n => (n /= 255) <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4);
-    return .2126 * r + .7152 * g + .0722 * b > .18 ? "#141111" : "#fff";
-  };
-  const css = rgb => `rgb(${rgb.join(" ")})`;
-  $("ramp").style.background = `linear-gradient(90deg,${STOPS.map(([at, c]) => `${css(c)} ${100 * at / TOP}%`)})`;
-
-  $("map").innerHTML = counties.map((c, i) =>
-    `<g data-i="${i}" tabindex="0" role="button"><path d="${c.d}"/><text x="${c.x}" y="${c.y}">${c.name}</text><text class="n" x="${c.x}" y="${c.y + 26}"></text></g>`).join("");
-  const shapes = [...$("map").children];
   $("county").innerHTML = counties.map((c, i) => `<option value="${i}">${c.name}</option>`).join("");
   $("bars").innerHTML = counties.map(c =>
     `<div class="row"><b>${c.name}</b><span class="track" aria-hidden="true"><i class="was"></i><i class="now"></i></span><span></span></div>`).join("");
   const bars = [...$("bars").children];
+
+  /* The dot map */
+  const dots = Dots.build(counties), map = Dots.create($("dots"), counties, dots);
+  const baseStates = Dots.states(dots, base, Site.model);
+  const byTurn = dots.map((_, i) => i).sort((a, b) => dots[a].turn - dots[b].turn);
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  let shown = baseStates.slice(), target = baseStates, frame = 0;
+  const paint = () => map.draw({ shown, names: true, chosen: chosen < 0 ? undefined : chosen });
+  // Dots change a few at a time, in a mixed order, until they match the model. Then drawing stops.
+  function step() {
+    frame = 0;
+    const waiting = byTurn.filter(i => shown[i] !== target[i]);
+    const batch = still.matches ? waiting.length : Math.max(24, Math.ceil(waiting.length / 9));
+    for (const i of waiting.slice(0, batch)) shown[i] = target[i];
+    paint();
+    if (waiting.length > batch) frame = requestAnimationFrame(step);
+  }
+  const redraw = () => { if (!frame) frame = requestAnimationFrame(step); };
+  new ResizeObserver(() => { if (map.measure()) paint(); }).observe($("dots"));
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { map.readColors(); paint(); });
+  document.fonts?.ready.then(paint);
+
+  // This county's dots from lowest to highest income, for the step buttons.
+  const lineup = counties.map((_, c) => dots.map((_, i) => i).filter(i => dots[i].county === c)
+    .sort((a, b) => base.after[dots[a].house].income - base.after[dots[b].house].income || a - b));
+  function choose(i) { chosen = i; picked = dots[i].county; draw(); }
+  function drawExample(r) {
+    const d = dots[chosen], was = base.after[d.house], now = r.after[d.house];
+    const aided = Dots.states([d], r, Site.model)[0] === Dots.AID;
+    const share = h => Math.round(1200 * h.rent / h.income), money = n => `$${num(n)}`;
+    $("county").value = picked;
+    $("example").innerHTML = `<table class="check"><thead><tr><th scope="col">${counties[picked].name} County</th><th scope="col">Today</th><th scope="col">Your plan</th></tr></thead><tbody>
+      <tr><th scope="row">Income a year</th><td>${money(was.income)}</td><td>${money(now.income)}</td></tr>
+      <tr><th scope="row">Rent a month${aided ? ", before aid" : ""}</th><td>${money(was.rent)}</td><td>${money(now.rent)}</td></tr>
+      <tr class="strong"><th scope="row">Share of income on rent</th><td>${share(was)}%</td><td>${aided ? "30%, with aid" : `${share(now)}%`}</td></tr></tbody></table>`;
+    const line = lineup[picked], at = line.indexOf(chosen);
+    all("[data-step]").forEach(b => { b.disabled = b.dataset.step === "-1" ? at === 0 : at === line.length - 1; });
+  }
 
   function setInputs() {
     for (const k of ["aid", "homes", "wages"]) $(k).value = plan[k];
@@ -58,35 +80,34 @@
 
   function drawBill() {
     const b = BILLS.find(x => x.id === bill), box = $("bill-note");
-    box.hidden = !b;
+    box.hidden = !b && !linked;
+    if (linked) box.innerHTML = "<p><b>This plan came from a shared link.</b> Move a slider to make it yours.</p>";
     if (b) box.innerHTML = `<p><b>Testing an idea from ${b.bill}.</b> ${b.test} We chose this setting. It does not score the bill.</p>${
       same(plan, { ...NONE, ...b.plan }) ? "" : "<p>You changed the sliders, so this is now your version.</p>"}<p><a href="who-decides.html#bills">See all bills</a></p>`;
   }
 
   function drawPlace(r) {
-    const seen = when === "today" ? base : r;
-    $("map-title").textContent = `Renters paying over ${LINE[measure]} of income`;
+    const seen = when === "today" ? base : r, g = Dots.groups(seen);
+    all("[data-when]").forEach(b => b.setAttribute("aria-pressed", b.dataset.when === when));
+    target = when === "today" ? baseStates : Dots.states(dots, r, Site.model);
+    redraw();
+    $("legend").innerHTML = Dots.NAMES.map((n, i) => `<div><dt><i class="dot d${i}"></i>${n}</dt><dd>${about(g[i])}</dd></div>`).join("");
+    drawExample(r);
+
     $("bars-title").textContent = `Over ${LINE[measure]} of income, county by county`;
     all("[data-measure]").forEach(b => b.setAttribute("aria-pressed", b.dataset.measure === measure));
-    all("[data-when]").forEach(b => b.setAttribute("aria-pressed", b.dataset.when === when));
-    shapes.forEach((g, i) => {
-      const p = frac(seen.byCounty[i]), rgb = shade(p);
-      g.classList.toggle("on", i === picked);
-      g.setAttribute("aria-pressed", i === picked);
-      g.setAttribute("aria-label", `${counties[i].name}: ${Math.round(p)}% of renters pay over ${LINE[measure]}`);
-      g.children[0].style.fill = css(rgb);
-      g.children[1].style.fill = g.children[2].style.fill = inkOn(rgb);
-      g.children[2].textContent = `${Math.round(p)}%`;
-    });
     bars.forEach((row, i) => {
       const was = frac(base.byCounty[i]), now = frac(r.byCounty[i]);
       row.children[1].children[0].style.transform = `scaleX(${was / TOP})`;
       row.children[1].children[1].style.transform = `scaleX(${now / TOP})`;
       row.children[2].textContent = Math.abs(was - now) < .05 ? `${was.toFixed(1)}%, no change` : `${was.toFixed(1)}% to ${now.toFixed(1)}%`;
     });
-    const c = counties[picked], b = base.byCounty[picked], n = r.byCounty[picked];
-    $("county").value = picked;
-    $("detail").innerHTML = `Median rent, the middle rent, is <b>$${num(c.rent)}</b> a month. Of about ${about(n.renters)} renter households, <b>${about(n.over)}</b> pay over 30% of income under this plan, compared with ${about(b.over)} today. <b>${about(n.severe)}</b> pay over 50%, compared with ${about(b.severe)} today.`;
+    const aided = counties.map(() => 0);
+    r.after.forEach(h => { aided[h.county] += h.aided; });
+    $("table").innerHTML = `<caption class="sr">Results by county, today and under your plan</caption><thead><tr>${["County", "Median rent", "Renter households", "Over 30% today", "Over 30%, your plan", "Over 50% today", "Over 50%, your plan", "Get aid"].map(x => `<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${counties.map((c, i) => {
+      const b = base.byCounty[i], n = r.byCounty[i];
+      return `<tr><th scope="row">${c.name}</th><td>$${num(c.rent)}</td>${[n.renters, b.over, n.over, b.severe, n.severe, aided[i]].map(x => `<td>${about(x)}</td>`).join("")}</tr>`;
+    }).join("")}</tbody>`;
   }
 
   function drawPeople(r) {
@@ -122,7 +143,7 @@
     drawResults(r); drawBill(); drawPlace(r); drawPeople(r);
     $("summary").textContent = sentence(r);
   }
-  function change() { when = "plan"; Site.save(plan, bill); draw(); }
+  function change() { when = "plan"; linked = false; Site.save(plan, bill); draw(); }
 
   $("plan").addEventListener("submit", e => e.preventDefault());
   $("plan").addEventListener("input", e => {
@@ -138,17 +159,31 @@
   });
   $("measure").addEventListener("click", e => { if (e.target.dataset.measure) { measure = e.target.dataset.measure; draw(); } });
   $("when").addEventListener("click", e => { if (e.target.dataset.when) { when = e.target.dataset.when; draw(); } });
-  const pick = e => { const g = e.target.closest("[data-i]"); if (g) { picked = +g.dataset.i; draw(); } };
-  $("map").addEventListener("click", pick);
-  $("map").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(e); } });
-  $("county").addEventListener("change", () => { picked = +$("county").value; draw(); });
-  $("copy").addEventListener("click", async () => {
+  $("dots").addEventListener("click", e => { const i = map.nearest(e.offsetX, e.offsetY); if (i >= 0) choose(i); });
+  $("county").addEventListener("change", () => { const l = lineup[+$("county").value]; choose(l[l.length >> 2]); });
+  all("[data-step]").forEach(b => b.addEventListener("click", () => {
+    const line = lineup[picked], jump = Math.max(1, Math.round(line.length / 20));
+    choose(line[Math.max(0, Math.min(line.length - 1, line.indexOf(chosen) + jump * b.dataset.step))]);
+  }));
+
+  async function copy(button, text) {
+    const label = button.textContent;
     let said = "Copied";
-    try { await navigator.clipboard.writeText($("summary").textContent); } catch { said = "Select the text above to copy"; }
-    $("copy").textContent = $("copied").textContent = said;
-    setTimeout(() => { $("copy").textContent = "Copy my plan"; $("copied").textContent = ""; }, 2500);
+    try { await navigator.clipboard.writeText(text); } catch { said = "Couldn't copy"; $("by-hand").hidden = false; $("by-hand").value = text; $("by-hand").select(); }
+    button.textContent = $("copied").textContent = said;
+    setTimeout(() => { button.textContent = label; $("copied").textContent = ""; }, 2500);
+  }
+  const link = () => location.href.split("#")[0] + Site.toLink(plan);
+  $("share").addEventListener("click", () => { if ($("share").textContent !== "Copied") copy($("share"), link()); });
+  $("copy").addEventListener("click", () => { if ($("copy").textContent !== "Copied") copy($("copy"), $("summary").textContent); });
+  // Pasting a shared link while this page is already open.
+  addEventListener("hashchange", () => {
+    if (!Site.fromLink(location.hash)) return;
+    ({ plan, bill, linked } = Site.load());
+    setInputs(); draw();
   });
 
+  chosen = lineup[picked][lineup[picked].length >> 2];
   setInputs();
   draw();
 }

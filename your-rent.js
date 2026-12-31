@@ -2,7 +2,7 @@
 // The numbers typed here stay in this tab. They are never saved to a link or sent.
 {
   const $ = id => document.getElementById(id), KEY = "rentatl-mine";
-  const { model, PRESETS, num } = Site, mineIsNone = Site.same(Site.load().plan, Site.NONE), plan = Site.load().plan;
+  const { model, PRESETS, num } = Site, plan = Site.load().plan, mineIsNone = Site.same(plan, Site.NONE);
   const EXAMPLE = { inc: "42000", rent: "1650" };
   let typed = { ...EXAMPLE };
   try { const s = JSON.parse(sessionStorage.getItem(KEY)); if (s) typed = { inc: String(s.inc), rent: String(s.rent) }; } catch {}
@@ -50,4 +50,5 @@
   }
   $("mine").addEventListener("submit", e => e.preventDefault());
   draw();
+  $("plan-words").textContent = mineIsNone ? "You haven't built a plan yet." : `Your plan: ${Site.describe(plan)}.`;
 }

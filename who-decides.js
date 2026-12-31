@@ -19,6 +19,9 @@
   };
   for (const k in q) $(`q-${k}`).innerHTML = `<small>${q[k] ? "A question based on your plan" : "A question to ask"}</small><p>${q[k] || general[k]}</p>`;
 
+  const words = Site.describe(plan);
+  $("plan-words").innerHTML = `<b>${words ? `Your plan: ${words}.` : "You haven't built a plan yet, so these are general questions."}</b> <a href="simulator.html">${words ? "Change it" : "Build one"}</a>`;
+
   $("bills").innerHTML = BILLS.map(b => `<article class="bill">
     <div><h3>${b.name}</h3><p class="note">${b.bill}. ${b.where}.</p></div>
     <div><p>${b.does}</p><p><b>Status:</b> ${b.status} <a href="${b.url}">Source<span class="sr"> for ${b.bill}</span></a></p><p><b>What we test:</b> ${b.test}</p></div>
@@ -28,7 +31,7 @@
     const t = e.target.closest("[data-bill]");
     if (!t) return;
     const b = BILLS.find(x => x.id === t.dataset.bill);
-    Site.save({ ...Site.NONE, ...b.plan }, b.id);
-    location.href = "simulator.html";
+    const p = { ...Site.NONE, ...b.plan };
+    location.href = "simulator.html" + (Site.save(p, b.id) ? "" : Site.toLink(p));
   });
 }
