@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RentATL</title>
+<meta name="claude:search" content="A housing policy simulator for the 11 counties of metro Atlanta. People move sliders for rental aid, new homes and pay, then watch a county map, bars and public cost change. A household checker shows one renter's result. Styled like a red, black and white For Rent sign.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="band sign">
+  <div class="wrap head">
+    <div>
+      <p class="brand">RentATL</p>
+      <h1>Can you make rent affordable in metro Atlanta?</h1>
+    </div>
+    <p class="lede">About half of renters here spend more than 30% of their income on rent. Start with today, then try a bill or build your own plan and watch the map change.</p>
+  </div>
+</header>
+
+<div class="band score" aria-live="polite">
+  <div class="wrap scores">
+    <p class="big"><b id="now">54</b><span>of 100 renter households pay too much<br><em id="delta"></em></span></p>
+    <p><b id="helped">0</b><span>households get under 30%</span></p>
+    <p><b id="cost">$0</b><span>public cost per year</span></p>
+  </div>
+</div>
+
+<main>
+<section class="band" id="try">
+  <div class="wrap sim">
+    <div class="pick">
+      <h2>Pick something to test</h2>
+      <p class="note">These are real bills, but the amounts are examples we chose. Results show what could happen at that setting, not what the bill would do.</p>
+      <div id="bills" class="bills" role="group" aria-label="Bills to test"></div>
+    </div>
+    <div id="bill-info" class="bill-info" aria-live="polite"></div>
+    <form id="plan" aria-label="Your plan">
+      <h2>Build your own plan</h2>
+      <div class="presets" role="group" aria-label="Example plans">
+        <button type="button" data-p="none">Today</button>
+        <button type="button" data-p="aid">Aid first</button>
+        <button type="button" data-p="build">Build first</button>
+        <button type="button" data-p="mix">A mix</button>
+      </div>
+
+      <div class="lever">
+        <label for="aid">Rental aid <output id="aid-v" for="aid"></output></label>
+        <input id="aid" type="range" min="0" max="320000" step="1000">
+        <fieldset>
+          <legend>Who gets it first?</legend>
+          <label><input type="radio" name="target" id="t-low" value="lowest"> Lowest incomes</label>
+          <label><input type="radio" name="target" id="t-close" value="closest"> Smallest gaps</label>
+        </fieldset>
+        <p class="who"><b>Who decides:</b> Congress funds most vouchers. Cities and counties can add their own.</p>
+      </div>
+
+      <div class="lever">
+        <label for="homes">More homes built <output id="homes-v" for="homes"></output></label>
+        <input id="homes" type="range" min="0" max="15" step="0.5">
+        <label class="sub" for="response">How much does rent fall for each 1% more homes?</label>
+        <select id="response">
+          <option value="0.1">0.1%, cautious</option>
+          <option value="0.5">0.5%, middle</option>
+          <option value="1">1%, hopeful</option>
+        </select>
+        <p class="who"><b>Who decides:</b> city and county zoning boards and councils.</p>
+      </div>
+
+      <div class="lever">
+        <label for="wages">Raise lower pay <output id="wages-v" for="wages"></output></label>
+        <input id="wages" type="range" min="0" max="30" step="1">
+        <p class="who"><b>Who decides:</b> Congress or the Georgia legislature. State law stops cities from setting a minimum wage.</p>
+        <p class="who" id="paycost"></p>
+      </div>
+    </form>
+
+    <div class="result">
+      <h2 id="map-title">Share of renters paying over 30%</h2>
+      <div class="view" role="group" aria-label="Map view">
+        <button type="button" data-view="today">Today</button>
+        <button type="button" data-view="plan">With this policy</button>
+      </div>
+      <svg id="map" viewBox="-6 -6 612 768" role="group" aria-labelledby="map-title"></svg>
+      <div class="legend"><span>Fewer renters struggling</span><i id="ramp"></i><span>More</span><small>20%</small><small>40%</small><small>60%</small></div>
+      <p id="detail" class="detail" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band tint" id="you">
+  <div class="wrap">
+    <h2>What it means for you</h2>
+    <div class="two">
+      <div>
+        <p>Enter your income and rent, or try someone else's. Nothing you type leaves this page.</p>
+        <div class="fields">
+          <label for="inc">Yearly household income<input id="inc" type="number" inputmode="numeric" min="0" step="1000"></label>
+          <label for="rent">Monthly rent and utilities<input id="rent" type="number" inputmode="numeric" min="0" step="50"></label>
+        </div>
+        <h3>The same household under each example plan</h3>
+        <div id="compare"></div>
+      </div>
+      <div id="mine" class="mine" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Take it to the people who decide</h2>
+    <p class="note">Questions based on your plan. Whether you like it or not, these offices can answer for it.</p>
+    <ul id="ask" class="ask"></ul>
+  </div>
+</section>
+
+<section class="band tint">
+  <div class="wrap">
+    <h2>Which counties gain the most</h2>
+    <p class="note">Solid bar is the policy you are testing. The pale end is the share it removes.</p>
+    <div id="bars"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Who gains and who pays</h2>
+    <p class="note">Rent touches more than renters. These are yearly estimates for your plan.</p>
+    <dl id="people" class="people"></dl>
+  </div>
+</section>
+
+<section class="band black">
+  <div class="wrap two">
+    <div>
+      <h2>Why there is no rent cap slider</h2>
+      <p>Georgia law bars cities and counties from regulating rent on private housing (O.C.G.A. 44-7-19). A rent cap would first need the state legislature to change that law. Bills to do that are in the list at the top, but this model can't estimate what a cap would do.</p>
+    </div>
+    <div>
+      <h2>Share your plan</h2>
+      <p id="summary"></p>
+      <button type="button" id="copy">Copy my plan</button>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="method">
+  <div class="wrap two">
+    <div>
+      <h2>How it works</h2>
+      <p>The simulator creates 200 example renter households for each county, spread around that county's real rent and rent-to-income figures. Moving a slider changes their income, their rent or the aid they get, then recounts.</p>
+      <p>The results are estimates for comparing plans, not forecasts.</p>
+      <p><b>Bills</b> only move the same sliders. We chose each example setting, and you can change it. The model does not read or score the bill itself. Bill statuses were last checked on December 30, 2026.</p>
+      <ul>
+        <li><b>Rental aid</b> covers all rent above 30% of income, for households earning up to $57,100. It leaves out office costs.</li>
+        <li><b>More homes</b> lowers every rent equally. Research disagrees on how much, so you choose. The 0.1% option follows a New York study of nearby buildings. The other two are our assumptions.</li>
+        <li><b>Raising pay</b> applies in full up to $50,000 and fades out by $70,000. It assumes all income is wages and no jobs are lost, so it is a best case.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>What it leaves out</h2>
+      <ul>
+        <li>People moving between counties, and rents rising because of aid.</li>
+        <li>The years it takes to build homes, and any public cost of building.</li>
+        <li>Home values, traffic, school crowding, health and homelessness. A plan could change all of these, but the simulator does not estimate them.</li>
+        <li>Real differences between households with similar incomes. The example households are too simple to break results down by income.</li>
+        <li>Differences inside a county. Fulton includes both very high and very low rents.</li>
+        <li>The model runs above Census county figures in most places, by about 10 points in Clayton. One likely reason is that Census totals include renters whose share can't be worked out.</li>
+      </ul>
+      <h2>Sources</h2>
+      <ul>
+        <li>U.S. Census Bureau, American Community Survey 5-year estimates, 2020 to 2024, read through sites that republish them.</li>
+        <li><a href="https://atlantaregional.org/news/33n/housing-costs-in-metro-atlanta-whos-feeling-the-squeeze/">Atlanta Regional Commission</a>: 53.9% of metro renters were cost burdened in 2025.</li>
+        <li><a href="https://docs.google.com/spreadsheets/d/1yL9E54UqaOBmxeZyXm5u5_e7sqelpHOb8PX8etGwY1U/edit?gid=1191945785">Harvard Joint Center for Housing Studies</a>: metro shares over 30% and 50%.</li>
+        <li><a href="https://furmancenter.org/files/Supply_Skepticism_-_Working_Brief_1.pdf">NYU Furman Center</a>: summary of Li (2022) on new buildings and rents.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+<script src="data.js"></script>
+<script src="model.js"></script>
+<script src="bills.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
