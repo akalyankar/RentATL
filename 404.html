@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex">
 <script>
 // A missing address can be several folders deep, so point links at the top of the site.
 if (location.protocol !== "file:") {
@@ -13,8 +14,7 @@ if (location.protocol !== "file:") {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Page not found | RentATL</title>
 <meta name="description" content="This page could not be found.">
-<meta name="theme-color" content="#141111">
-<meta name="robots" content="noindex">
+<meta name="theme-color" content="#c4122f">
 <meta property="og:title" content="Page not found | RentATL">
 <meta property="og:description" content="This page could not be found.">
 <meta property="og:type" content="website">
@@ -32,7 +32,7 @@ if (location.protocol !== "file:") {
   <a class="brand" href="index.html">RentATL</a>
   <nav class="menu" aria-label="Main">
     <a href="index.html">Home</a>
-    <a href="simulator.html">Simulator</a>
+    <a href="simulator.html">Try it</a>
     <a href="your-rent.html">Your rent</a>
     <a href="who-decides.html">Who decides</a>
   </nav>
@@ -40,12 +40,10 @@ if (location.protocol !== "file:") {
 <script>document.querySelector(".skip").href = location.pathname + "#main";</script>
 
 <main id="main">
-<div class="wrap" style="padding-block:clamp(28px,4vw,56px)">
-  <div class="sign" style="padding-block:clamp(56px,9vw,120px)">
-    <h1>No page at this address</h1>
-    <p class="lede" style="margin:24px 0">The link may be old or mistyped.</p>
-    <p style="margin:0"><a class="button" href="index.html">Go to the home page</a></p>
-  </div>
+<div class="wrap intro">
+  <h1>No page at this address</h1>
+  <p class="lede">The link may be old or mistyped.</p>
+  <p style="margin-top:28px"><a class="button" href="index.html">Go to the home page</a></p>
 </div>
 </main>
 
@@ -53,7 +51,7 @@ if (location.protocol !== "file:") {
   <div class="wrap">
     <div>
       <p>Made by Sumedha Annepu. Contact: <a href="mailto:sumedhaannepu@gmail.com">sumedhaannepu@gmail.com</a> or <a href="mailto:aadityasai.kalyankar@gmail.com">aadityasai.kalyankar@gmail.com</a></p>
-      <p>Results are estimates for comparing choices. Built with AI assistance.</p>
+      <p>Results are estimates. Built with AI assistance.</p>
     </div>
     <div class="links"><a href="method.html">Method and sources</a></div>
   </div>

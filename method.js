@@ -1,6 +1,5 @@
 // Model starting point beside the Census figure for each county.
-{
-  const { counties, base, share } = Site;
-  document.getElementById("check").innerHTML = counties.map((c, i) =>
-    `<tr><th scope="row">${c.name}</th><td>${share(base.byCounty[i].over, base.byCounty[i].renters)}</td><td>${share(c.census, 1)}</td></tr>`).join("");
-}
+document.getElementById("check").innerHTML = Site.counties.map((c, i) => {
+  const b = Site.base.byCounty[i];
+  return `<tr><th scope="row">${c.name}</th><td>${(100 * b.over / b.renters).toFixed(1)}%</td><td>${(100 * c.census).toFixed(1)}%</td></tr>`;
+}).join("");

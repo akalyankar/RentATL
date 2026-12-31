@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Simulator | RentATL</title>
-<meta name="description" content="Add rental aid, new homes or higher pay in metro Atlanta. See estimates of who is helped and who pays.">
-<meta name="theme-color" content="#141111">
-<meta property="og:title" content="Simulator | RentATL">
-<meta property="og:description" content="Add rental aid, new homes or higher pay in metro Atlanta. See estimates of who is helped and who pays.">
+<title>Try it | RentATL</title>
+<meta name="description" content="Choose who gets rental aid first in metro Atlanta, and see what changes.">
+<meta name="theme-color" content="#c4122f">
+<meta property="og:title" content="Try it | RentATL">
+<meta property="og:description" content="Choose who gets rental aid first in metro Atlanta, and see what changes.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="preview.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -19,7 +19,6 @@
 <script src="data.js" defer></script>
 <script src="model.js" defer></script>
 <script src="site.js" defer></script>
-<script src="dots.js" defer></script>
 <script src="bills.js" defer></script>
 <script src="simulator.js" defer></script>
 </head>
@@ -29,146 +28,56 @@
   <a class="brand" href="index.html">RentATL</a>
   <nav class="menu" aria-label="Main">
     <a href="index.html">Home</a>
-    <a href="simulator.html" aria-current="page">Simulator</a>
+    <a href="simulator.html" aria-current="page">Try it</a>
     <a href="your-rent.html">Your rent</a>
     <a href="who-decides.html">Who decides</a>
   </nav>
 </header>
 
 <main id="main">
-<div class="wrap sim-head">
-  <h1>Build a plan</h1>
-  <div>
-    <p>Start with an example, then move the sliders.</p>
-    <div id="presets" class="seg" role="group" aria-label="Example plans">
-      <button type="button" data-preset="none">Do nothing</button><button type="button" data-preset="aid">Aid first</button><button type="button" data-preset="build">Build first</button><button type="button" data-preset="mix">A mix</button>
-    </div>
-  </div>
-</div>
+<div class="wrap intro"><h1>Who would you help first?</h1></div>
 
-<section class="results" aria-label="Results">
-  <div class="wrap">
-    <dl>
-      <div><dt>pay over 30% of income</dt><dd class="val" id="r-over"></dd><dd class="sub" id="s-over"></dd></div>
-      <div><dt>pay over 50% of income</dt><dd class="val" id="r-severe"></dd><dd class="sub" id="s-severe"></dd></div>
-      <div><dt>households helped</dt><dd class="val" id="r-helped"></dd><dd class="sub" id="s-helped"></dd></div>
-      <div><dt>public cost a year</dt><dd class="val" id="r-cost"></dd><dd class="sub" id="s-cost"></dd></div>
-    </dl>
-  </div>
-  <p class="sr" id="spoken" role="status"></p>
-</section>
-
-<div class="wrap sim">
+<div class="wrap try">
   <form id="plan" aria-label="Your plan">
-    <noscript><p><b>The simulator needs JavaScript to run its estimates.</b></p></noscript>
-    <div id="bill-note" class="bill-note" hidden></div>
-
-    <div class="lever">
-      <div class="lever-top"><label for="aid">Rental aid</label><output id="aid-v" for="aid"></output></div>
-      <p class="hint">Pays the part of rent above 30% of income. That part is called the gap.</p>
-      <input id="aid" type="range" min="0" max="320000" step="1000" value="0">
-      <fieldset>
-        <legend>Who gets aid first?</legend>
-        <div class="seg">
-          <label><input type="radio" name="target" value="lowest" checked><span>Lowest incomes</span></label>
-          <label><input type="radio" name="target" value="closest"><span>Smallest gaps</span></label>
-        </div>
-      </fieldset>
-      <p class="who"><b>Who decides:</b> Congress funds most rental aid. Cities, counties and the state can add their own.</p>
-    </div>
-
-    <div class="lever">
-      <div class="lever-top"><label for="homes">More homes built</label><output id="homes-v" for="homes"></output></div>
-      <p class="hint">More homes give renters more choices, which can pull rents down.</p>
-      <input id="homes" type="range" min="0" max="15" step="0.5" value="0">
-      <fieldset>
-        <legend>How much does rent fall for each 1% more homes?</legend>
-        <div class="seg">
-          <label><input type="radio" name="response" value="0.1"><span>0.1%, cautious</span></label>
-          <label><input type="radio" name="response" value="0.5" checked><span>0.5%, middle</span></label>
-          <label><input type="radio" name="response" value="1"><span>1%, hopeful</span></label>
-        </div>
-      </fieldset>
-      <p class="who" id="range-note"></p>
-      <p class="who"><b>Who decides:</b> city and county governments, through zoning. Zoning is the set of local rules on what can be built where.</p>
-    </div>
-
-    <div class="lever">
-      <div class="lever-top"><label for="wages">Raise lower pay</label><output id="wages-v" for="wages"></output></div>
-      <p class="hint">Full raise up to $50,000 of household income, fading out by $70,000.</p>
-      <input id="wages" type="range" min="0" max="30" step="1" value="0">
-      <p class="who" id="paycost"></p>
-      <p class="who"><b>Who decides:</b> Congress or the Georgia legislature. State law stops cities and counties from setting a minimum wage for private employers.</p>
-    </div>
+    <noscript><p><b>This page needs JavaScript to run its estimates.</b></p></noscript>
+    <div id="note" class="panel note-box" hidden></div>
+    <fieldset>
+      <legend>Who goes first?</legend>
+      <div class="pick">
+        <label><input type="radio" name="target" value="lowest" checked><span><b>Lowest incomes</b>Start with the households that earn the least.</span></label>
+        <label><input type="radio" name="target" value="closest"><span><b>Least money needed</b>Start with the households that need the smallest amount.</span></label>
+      </div>
+    </fieldset>
+    <label class="ask" for="aid">How many get help?</label>
+    <output class="amount" id="amount" for="aid"></output>
+    <input id="aid" type="range" min="0" max="320000" step="5000" value="50000">
   </form>
 
-  <section class="place" aria-labelledby="map-title">
-    <div class="place-top">
-      <h2 id="map-title">Who it reaches</h2>
-      <div class="seg" id="when" role="group" aria-label="Map view">
-        <button type="button" data-when="today">Today</button><button type="button" data-when="plan">Your plan</button>
-      </div>
-    </div>
-    <div class="dotmap">
-      <canvas id="dots" role="img" aria-label="Map of metro Atlanta made of dots. The same information is in the list and table on this page."></canvas>
-      <div>
-        <dl class="legend" id="legend"></dl>
-        <p class="note">Each dot is 100 renter households. <b>Dots are examples, not real people or addresses.</b></p>
-      </div>
-    </div>
-    <div class="example">
-      <div class="example-top">
-        <label for="county">Example household in</label><select id="county"></select>
-        <span class="steps"><button type="button" class="step" data-step="-1">Lower income</button><button type="button" class="step" data-step="1">Higher income</button></span>
-      </div>
-      <div id="example" aria-live="polite"></div>
-      <p class="note">Tap any dot to see its example household.</p>
-    </div>
+  <section class="panel picture" aria-labelledby="says">
+    <h2 id="says"></h2>
+    <svg class="houses" id="houses"></svg>
+    <ul class="keys"><li><i class="h"></i>Rent takes more than half of income</li><li><i class="a"></i>Gets aid</li><li><i></i>Everyone else</li></ul>
+    <div class="cost"><b id="cost"></b><span aria-hidden="true"><i id="cost-bar"></i></span></div>
+    <p class="sr" id="spoken" role="status"></p>
   </section>
 </div>
 
-<section class="wrap block">
-  <div class="bars-top">
-    <h2 id="bars-title"></h2>
-    <div class="seg" id="measure" role="group" aria-label="What the bars show">
-      <button type="button" data-measure="over">Over 30%</button><button type="button" data-measure="severe">Over 50%</button>
-    </div>
-  </div>
-  <p class="keys"><span><i style="background:var(--pale)"></i>Today</span><span><i style="background:var(--bar)"></i>Your plan</span></p>
-  <div id="bars" class="rows"></div>
+<div class="wrap" style="padding-bottom:clamp(56px,8vw,110px)">
   <details class="more">
-    <summary>See every county as a table</summary>
-    <div class="scroller" tabindex="0" role="region" aria-label="County table"><table class="check wide" id="table"></table></div>
+    <summary>See the numbers for each county</summary>
+    <div class="scroller" tabindex="0" role="region" aria-label="County table"><table id="table"></table></div>
   </details>
-</section>
-
-<section class="wrap block">
-  <div class="split">
-    <h2>Who gains and who pays</h2>
-    <p class="lede">Rent touches more people than renters. These are yearly estimates for your plan.</p>
-  </div>
-  <dl id="people" class="ledger"></dl>
-</section>
-
-<section class="dark block">
-  <div class="wrap split">
-    <h2>Your plan in words</h2>
-    <div>
-      <p class="lede" id="summary"></p>
-      <p class="actions"><button type="button" class="button" id="share">Copy a link to my plan</button><button type="button" class="button quiet" id="copy">Copy the words</button></p>
-      <p>The link holds only your slider settings. It never includes an income or rent.</p>
-      <input id="by-hand" type="text" readonly hidden aria-label="Copy this by hand">
-      <p class="sr" id="copied" role="status"></p>
-    </div>
-  </div>
-</section>
+  <p class="actions"><button type="button" class="button" id="share">Copy a link to my plan</button><a class="button quiet" href="who-decides.html">See who decides</a></p>
+  <input id="by-hand" type="text" readonly hidden aria-label="Copy this link by hand">
+  <p class="sr" id="copied" role="status"></p>
+</div>
 </main>
 
 <footer class="foot">
   <div class="wrap">
     <div>
       <p>Made by Sumedha Annepu. Contact: <a href="mailto:sumedhaannepu@gmail.com">sumedhaannepu@gmail.com</a> or <a href="mailto:aadityasai.kalyankar@gmail.com">aadityasai.kalyankar@gmail.com</a></p>
-      <p>Results are estimates for comparing choices. Built with AI assistance.</p>
+      <p>Results are estimates. Built with AI assistance.</p>
     </div>
     <div class="links"><a href="method.html">Method and sources</a></div>
   </div>

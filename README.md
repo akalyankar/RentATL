@@ -1,14 +1,14 @@
 # RentATL
 
-A housing policy simulator for 11 metro Atlanta counties: Cherokee, Clayton, Cobb, DeKalb, Douglas, Fayette, Forsyth, Fulton, Gwinnett, Henry and Rockdale. Add rental aid, new homes or higher pay, then see who is helped, who pays and which part of government can act.
+There isn't enough rental aid for everyone who needs it. **Who should get it first?** RentATL shows what changes when you choose, across 11 metro Atlanta counties: Cherokee, Clayton, Cobb, DeKalb, Douglas, Fayette, Forsyth, Fulton, Gwinnett, Henry and Rockdale.
 
 It compares choices. It does not say what will happen.
 
-![The simulator with its sliders, results bar and dot map](images/simulator.png)
+![The Try it page: one choice, one slider and 100 houses](images/simulator.png)
 
 ## Why it matters
 
-Two plans can look equal and still help very different people. Give rental aid to 50,000 households, and the share of renters paying over 30% of income falls by the same amount whether the aid goes to the lowest incomes or the smallest gaps first. At that size, only "lowest incomes first" lowers the share paying over 50%. It also costs much more, and for the same money "smallest gaps first" reaches more households. RentATL makes that choice easy to see.
+Two plans can help the same number of households and still help very different people. If aid for 50,000 households goes to the lowest incomes first, fewer renters are left paying more than half their income on rent. If it goes to the households that need the least money first, that number does not move. The second plan costs much less, though, and the same money could reach more households. RentATL makes that choice easy to see.
 
 ## Run it
 
@@ -20,20 +20,18 @@ Check the model, data, links and pages with `node test.js`.
 
 | Page | What it does |
 |---|---|
-| `index.html` | A scroll story about who gets help first |
-| `simulator.html` | Sliders, dot map, county results, who gains and who pays |
-| `your-rent.html` | One household's share of income spent on rent under each plan |
-| `who-decides.html` | What each level of government controls, questions to ask, and real bills to try |
+| `index.html` | A scroll story about the two plans |
+| `simulator.html` | Try it: who goes first, how many get help, and what changes |
+| `your-rent.html` | One household's share of income spent on rent, and what aid would cover |
+| `who-decides.html` | Who in government can act on rental aid, and one real bill |
 | `method.html` | How the model works, its limits and its sources |
 | `brief.html` | The author's policy brief. Not in the menu until it is written |
 
 ## How the model works
 
-`model.js` builds 200 example renter households for each county, spread around that county's real median rent and rent-to-income figures. Each slider changes their income, their rent or the aid they get. The model then counts again how many pay over 30% and over 50% of income.
+`model.js` builds 200 example renter households for each county, spread around that county's real median rent and rent-to-income figures. Aid pays all rent above 30% of income, for households earning up to $57,100, in the order you choose. Then the model counts how many still pay more than half.
 
-- **Rental aid** pays all rent above 30% of income, for households earning up to $57,100.
-- **More homes** lowers every rent by the same percent. Research disagrees on how much, so the user chooses 0.1%, 0.5% or 1% for each 1% more homes.
-- **Higher pay** applies in full up to $50,000 of household income and fades out by $70,000.
+The model can also test new homes and higher pay. The site leaves those at zero, to stay on one issue.
 
 Every result on the site is calculated from `model.js`. None are typed in.
 
@@ -41,10 +39,10 @@ Every result on the site is calculated from `model.js`. None are typed in.
 |---|---|
 | `model.js` | The simulation. Start here |
 | `data/counties.csv`, `data.js` | County figures, and the same figures plus map outlines |
-| `site.js` | The saved plan, shared links and number formats |
+| `site.js` | The saved plan, shared links, number formats and the 100 houses |
 | `dots.js` | The dot map |
 | `home.js`, `simulator.js`, `your-rent.js`, `who-decides.js`, `method.js` | Code for each page |
-| `bills.js` | Real bills and the example settings chosen for them |
+| `bills.js` | The real bill and the example setting chosen for it |
 | `test.js` | Checks everything above |
 
 ## Data
@@ -53,14 +51,14 @@ U.S. Census Bureau, 2024 American Community Survey 5-year estimates, read from t
 
 ## Limits
 
-- The households and dots are examples, not real people or addresses.
-- It leaves out people moving, rents rising because of aid, the time and public cost of building, and effects on home values, traffic, schools and health.
-- The wage slider assumes all income is wages and no jobs are lost, so it is a best case.
-- Bill settings are examples, not scores of the bills. Statuses were last checked on December 30, 2026.
+- The houses and dots are examples, not real people or addresses.
+- It leaves out the office costs of running a program, rents rising because of aid, and people moving.
+- It leaves out differences between households with similar incomes, and differences inside a county.
+- The bill's setting is an example, not a score of the bill. Its status was last checked on December 30, 2026.
 
 ## Privacy
 
-No accounts, cookies or tracking. The plan is saved in the visitor's own browser. Shared links hold only slider settings, never an income or rent.
+No accounts, cookies or tracking. The plan is saved in the visitor's own browser. Shared links hold only the plan, never an income or rent.
 
 ## Credits
 

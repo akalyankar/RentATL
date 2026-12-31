@@ -42,12 +42,15 @@ const csv = read("data/counties.csv").trim().split("\n").slice(1).map(l => l.spl
 C.forEach((c, i) => assert.deepStrictEqual([c.fips, c.name, c.households, c.units, c.renterShare, c.rent, c.ratio, c.census],
   [csv[i][0], csv[i][1], ...csv[i].slice(2).map(Number)], c.name));
 
-// The saved plan is checked before use, and example plans stay within the sliders.
-const Site = require("./site.js");
-assert.deepStrictEqual(Site.clean(null), Site.NONE);
-assert.deepStrictEqual(Site.clean({ aid: 1e12, homes: -5, wages: "9", response: 7, target: "x" }), { ...Site.NONE, aid: Site.LIMITS.aid });
-for (const k in Site.PRESETS) assert.deepStrictEqual(Site.clean(Site.PRESETS[k].plan), Site.PRESETS[k].plan);
-assert(Site.reach("closest", low.aidCost) > 50000, "the same money reaches more of the smallest gaps");
+// The saved plan is checked before use.
+const Site = require("./site.js"), MAX = Site.MAX;
+assert.deepStrictEqual(Site.clean(null), Site.START);
+assert.deepStrictEqual(Site.clean({ aid: 1e12, target: "x", homes: 5 }), { aid: MAX, target: "lowest" });
+assert.deepStrictEqual(Site.clean({ aid: -5 }), { aid: 0, target: "lowest" });
+assert(Site.reach("closest", low.aidCost) > 50000, "the same money reaches more households");
+// In whole people out of 100, as the site shows it.
+const of = r => Site.inHundred(r.severe, r.renters);
+assert(of(low) < of(base) && of(close) === of(base), "the main idea survives rounding");
 
 // Every page has the same header, menu and footer, and no broken local links.
 const pages = fs.readdirSync(__dirname).filter(f => f.endsWith(".html"));
@@ -62,7 +65,7 @@ for (const f of pages) {
 }
 
 // Every aided household is counted once: aid never exceeds the household, the slots add up,
-// and the four groups on the map add back to every renter.
+// and the three groups on the map add back to every renter.
 const Dots = require("./dots.js");
 for (const p of [{ aid: 50000 }, { aid: 50000, target: "closest" }, { aid: 123456, homes: 7, wages: 12 }, { aid: 320000 }]) {
   const r = run(p);
@@ -81,38 +84,29 @@ for (const target of ["lowest", "closest"]) for (const other of [{}, { homes: 10
   }
 }
 
-// Dots: one for each 100 renters, inside the right county, matching the model closely.
+// Dots: one for each 500 renters, inside the right county, matching the model closely.
 const dots = Dots.build(C), shapes = C.map(Dots.outline);
 console.log("Dots:", dots.length);
-assert(Math.abs(dots.length - base.renters / 100) < 6);
+assert(Math.abs(dots.length - base.renters / 500) < 6);
 assert(dots.every(d => Dots.inside(shapes[d.county], d.x, d.y) && H[d.house].county === d.county));
 for (const p of [{}, { aid: 50000 }, { aid: 50000, target: "closest" }, { homes: 10, wages: 10 }]) {
-  const r = run(p), seen = [0, 0, 0, 0];
+  const r = run(p), seen = [0, 0, 0];
   Dots.states(dots, r, M).forEach(s => seen[s]++);
-  Dots.groups(r).forEach((n, i) => assert(Math.abs(seen[i] / dots.length - n / r.renters) < 0.006, `${JSON.stringify(p)} group ${i}`));
+  Dots.groups(r).forEach((n, i) => assert(Math.abs(seen[i] / dots.length - n / r.renters) < 0.015, `${JSON.stringify(p)} group ${i}`));
 }
 
 // Shared links carry the plan and nothing else, and survive a round trip.
-for (const p of [Site.NONE, Site.PRESETS.mix.plan, { aid: 70000, target: "closest", homes: 2.5, response: 1, wages: 9 }]) assert.deepStrictEqual(Site.fromLink(Site.toLink(p)), { ...Site.NONE, ...p });
+for (const p of [Site.START, { aid: 0, target: "lowest" }, { aid: 70000, target: "closest" }]) assert.deepStrictEqual(Site.fromLink(Site.toLink(p)), p);
 assert.strictEqual(Site.fromLink("#main"), null);
-assert.deepStrictEqual(Site.fromLink("#aid=1e99&homes=abc&pay=-4&fall=9&first=<script>"), { ...Site.NONE, aid: Site.LIMITS.aid });
-assert(!/inc|rent/.test(Site.toLink(Site.PRESETS.mix.plan)));
+assert.deepStrictEqual(Site.fromLink("#aid=1e99&first=<script>"), { aid: MAX, target: "lowest" });
+assert(!/inc|rent/.test(Site.toLink(Site.START)));
 
-// The row that carries the main idea is on the home page and is never hidden by the stylesheet.
-assert(home.includes('<tr class="key">') && home.includes('data-n="close-severe"'));
-assert(!/(^|[,}\s])\.key\s*(,[^{]*)?\{[^}]*display:none/m.test(read("styles.css")), "the over-50% row must stay visible");
 // The installed app's icons exist, and results are never called predictions.
 for (const i of JSON.parse(read("site.webmanifest")).icons) assert(fs.existsSync(path.join(__dirname, i.src)), i.src);
 for (const f of pages) assert(!/predict/i.test(read(f)), `${f}: say "estimate"`);
 
-// Bills may only move the model's own sliders, within the sliders' limits.
-const BILLS = require("./bills.js"), limits = Site.LIMITS;
-for (const b of BILLS) {
-  for (const k in b.plan) assert(b.plan[k] > 0 && b.plan[k] <= limits[k], `${b.id}: ${k}`);
-  assert(b.bill && b.status && b.does && b.test && b.url.startsWith("https://"), b.id);
-  const r = run(b.plan);
-  if (b.unmodeled) assert.strictEqual(r.over, base.over); else assert(r.over < base.over, b.id);
-  console.log(b.id.padEnd(11), "over", pct(r.over, r.renters));
-}
-assert(run({ aid: limits.aid }).aided < limits.aid, "the aid slider can reach every eligible household");
+// The example bill stays within the slider.
+const BILL = require("./bills.js");
+assert(BILL.plan.aid <= MAX && BILL.url.startsWith("https://"));
+assert(run({ aid: MAX }).aided < MAX, "the slider can reach every eligible household");
 console.log("All checks passed.");

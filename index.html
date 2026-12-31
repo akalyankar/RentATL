@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RentATL: Who gets help with rent first?</title>
-<meta name="description" content="Compare housing choices for 11 metro Atlanta counties. See who each plan helps, what it costs and who has the power to act.">
-<meta name="theme-color" content="#141111">
+<meta name="description" content="There is not enough rental aid for everyone in metro Atlanta. See what changes when we choose who goes first.">
+<meta name="theme-color" content="#c4122f">
 <meta property="og:title" content="RentATL: Who gets help with rent first?">
-<meta property="og:description" content="Compare housing choices for 11 metro Atlanta counties. See who each plan helps, what it costs and who has the power to act.">
+<meta property="og:description" content="There is not enough rental aid for everyone in metro Atlanta. See what changes when we choose who goes first.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="preview.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -28,7 +28,7 @@
   <a class="brand" href="index.html">RentATL</a>
   <nav class="menu" aria-label="Main">
     <a href="index.html" aria-current="page">Home</a>
-    <a href="simulator.html">Simulator</a>
+    <a href="simulator.html">Try it</a>
     <a href="your-rent.html">Your rent</a>
     <a href="who-decides.html">Who decides</a>
   </nav>
@@ -39,125 +39,79 @@
 <div class="stage" id="stage">
   <canvas id="story-map" class="live-only" aria-hidden="true"></canvas>
 
-  <section class="sign hero" id="s1">
+  <section class="hero" id="s1">
     <h1>Who gets help with rent first?</h1>
     <div class="hero-foot">
-      <p class="lede">Two plans can look equal and still help very different people. Scroll to see how, in 11 metro Atlanta counties.</p>
-      <a href="simulator.html">Skip to simulator</a>
+      <p class="lede">There isn't enough rental aid for everyone.</p>
+      <a href="simulator.html">Skip the story and try it</a>
     </div>
   </section>
 
   <section class="scene" id="s2a">
-    <div class="words">
-      <h2>This is 100 renter households.</h2>
-    </div>
+    <div class="words"><h2>This dot is 500 renter households.</h2></div>
   </section>
 
   <section class="scene" id="s2b">
     <div class="words">
       <h2>This is metro Atlanta.</h2>
-      <p>One dot for every 100 households that rent, in 11 counties.<span data-n="dots"></span></p>
       <p>Dots are examples, not real people or addresses.</p>
     </div>
     <canvas class="still" data-still="all" aria-hidden="true"></canvas>
   </section>
 
-  <section class="scene" id="s3a">
+  <section class="scene" id="s3">
     <div class="words">
-      <p class="huge" data-count="over">Many</p>
-      <h2>pay over 30% of their income on rent.</h2>
-      <p>That is a common sign that rent is too high. It leaves less for food, gas and savings.</p>
+      <p class="huge" data-count="now">Many</p>
+      <h2>spend more than half their income on rent.</h2>
     </div>
-    <canvas class="still" data-still="over" aria-hidden="true"></canvas>
-  </section>
-
-  <section class="scene" id="s3b">
-    <div class="words">
-      <p class="huge" data-count="severe">Some</p>
-      <h2>pay over 50%.</h2>
-      <p>For these households, rent takes more than half of everything they earn.</p>
-    </div>
-    <canvas class="still" data-still="severe" aria-hidden="true"></canvas>
+    <canvas class="still" data-still="now" aria-hidden="true"></canvas>
   </section>
 
   <section class="scene" id="s4">
     <div class="words">
-      <h2 class="giant">Clayton</h2>
-      <p class="huge second" data-n="rent"></p>
-      <p>The median rent in Clayton County: half of renters pay more each month, and half pay less.<span data-n="clayton"></span></p>
-    </div>
-    <canvas class="still" data-still="county" aria-hidden="true"></canvas>
-  </section>
-
-  <section class="scene" id="s5">
-    <div class="words">
-      <p class="step-name">Plan one: lowest incomes first</p>
-      <h2>Give rental aid to 50,000 households.</h2>
+      <p class="which">Plan one</p>
+      <h2>Help the lowest incomes first.</h2>
       <p class="huge" data-count="low"></p>
-      <p class="late"><strong>The number falls.</strong> This is the share still paying over 50%. Aid goes to many of the households under the most pressure.</p>
+      <p class="late"><strong>The number falls.</strong> Aid reaches many renters in the deepest trouble.</p>
     </div>
     <canvas class="still" data-still="low" aria-hidden="true"></canvas>
   </section>
 
-  <section class="scene" id="s6">
+  <section class="scene" id="s5">
     <div class="words">
-      <p class="step-name">Plan two: smallest gaps first</p>
-      <h2>Rewind. Same amount, different households.</h2>
+      <p class="which">Plan two</p>
+      <h2>Help those who need the least money first.</h2>
       <p class="huge" data-count="close"></p>
-      <p class="late"><strong>The number does not move.</strong> This is the share still paying over 50%. Aid goes to households closer to the 30% line.</p>
+      <p class="late"><strong>The number does not move.</strong> Just as many get aid, but these households were already paying less than half.</p>
     </div>
     <canvas class="still" data-still="close" aria-hidden="true"></canvas>
   </section>
 
-  <div class="story-key" id="key">
-    <ul>
-      <li id="k0"><i class="dot d0"></i><span>Under 30%</span></li><li id="k1"><i class="dot d1"></i><span>30% to 50%</span></li><li id="k2"><i class="dot d2"></i>Over 50%</li><li id="k3"><i class="dot d3"></i>Gets aid</li>
-    </ul>
-    <p>Colors show the share of income spent on rent. Dots are examples, not real people or addresses.</p>
-  </div>
+  <div class="story-key" id="key"><ul class="keys"><li><i class="h"></i>Rent takes more than half of income</li><li><i class="a"></i>Gets aid</li><li><i></i>Everyone else</li></ul></div>
 </div>
 </div>
 
-<section class="wrap block" id="s7">
-  <div class="split">
-    <h2>Same number of households. Different people.</h2>
-    <div>
-      <p class="lede">Each plan gives aid to 50,000 households. The aid pays the part of rent above 30% of income. We call that part the gap.</p>
-      <p class="lede">On the first line, the plans look equal. Then they split.</p>
-    </div>
+<section class="wrap block">
+  <h2>Two plans. Both help 50,000 households.</h2>
+  <div class="plans">
+    <article class="panel plan">
+      <h3>Lowest incomes first</h3>
+      <p>Fewer renters are left paying more than half.</p>
+      <svg class="houses" id="h-low"></svg>
+      <div class="cost"><b data-n="cost-low">Costs more</b><span aria-hidden="true"><i id="c-low"></i></span></div>
+    </article>
+    <article class="panel plan">
+      <h3>Least money needed first</h3>
+      <p>Each household costs less to help.</p>
+      <svg class="houses" id="h-close"></svg>
+      <div class="cost"><b data-n="cost-close">Costs less</b><span aria-hidden="true"><i id="c-close"></i></span></div>
+    </article>
   </div>
-  <table class="versus">
-    <caption class="sr">Two ways to give rental aid to 50,000 households, compared</caption>
-    <thead>
-      <tr><td></td><th scope="col">Lowest incomes first</th><th scope="col">Smallest gaps first</th></tr>
-    </thead>
-    <tbody>
-      <tr>
-        <th scope="row">Renters paying over 30% of income<small>A common sign that rent is too high. <span data-n="over-now"></span></small></th>
-        <td><b data-n="low-over"></b></td><td><b data-n="close-over"></b></td>
-      </tr>
-      <tr class="key">
-        <th scope="row">Renters paying over 50% of income<small>The households under the most pressure. <span data-n="severe-now"></span></small></th>
-        <td><b data-n="low-severe"></b><small>Many of these households have the lowest incomes, so this number falls.</small></td>
-        <td><b data-n="close-severe"></b><small>Their gaps are large, so they are not reached at this size.</small></td>
-      </tr>
-      <tr class="less">
-        <th scope="row">Public cost per year</th>
-        <td><b data-n="low-cost"></b></td><td><b data-n="close-cost"></b></td>
-      </tr>
-      <tr class="less">
-        <th scope="row">Households reached for the same money<small data-n="budget"></small></th>
-        <td><b data-n="low-reach"></b></td><td><b data-n="close-reach"></b><small>Smaller gaps cost less to close, so the money goes further.</small></td>
-      </tr>
-    </tbody>
-  </table>
-  <noscript><p class="note">The numbers are calculated in your browser, so they need JavaScript. In short: both plans lower the first share equally. Only "lowest incomes first" lowers the second one at this size, and it costs much more. For the same money, "smallest gaps first" reaches more households.</p></noscript>
-</section>
-
-<section class="dark block">
-  <div class="wrap choose">
+  <ul class="keys"><li><i class="h"></i>Rent takes more than half of income</li><li><i class="a"></i>Gets aid</li><li><i></i>Everyone else</li></ul>
+  <p class="lede fair" style="margin-top:28px">Plan two costs less. For the same money as plan one, it could help <span data-n="times">many more</span> households.</p>
+  <div class="choose">
     <h2>Which would you choose?</h2>
-    <a class="button big" href="simulator.html">Build your plan</a>
+    <a class="button big" href="simulator.html">Try it yourself</a>
   </div>
 </section>
 </main>
@@ -166,7 +120,7 @@
   <div class="wrap">
     <div>
       <p>Made by Sumedha Annepu. Contact: <a href="mailto:sumedhaannepu@gmail.com">sumedhaannepu@gmail.com</a> or <a href="mailto:aadityasai.kalyankar@gmail.com">aadityasai.kalyankar@gmail.com</a></p>
-      <p>Results are estimates for comparing choices. Built with AI assistance.</p>
+      <p>Results are estimates. Built with AI assistance.</p>
     </div>
     <div class="links"><a href="method.html">Method and sources</a></div>
   </div>

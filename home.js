@@ -2,30 +2,25 @@
 // Every number is calculated by model.js.
 {
   const $ = id => document.getElementById(id), root = document.documentElement;
-  const { counties, model, run, base, share, money, about, num, reach } = Site;
-  const SLOTS = 50000, COUNTY = 1; // Clayton, which has the highest share over 30%
+  const { counties, model, run, base, money, inHundred, reach } = Site;
+  const SLOTS = 50000;
   root.classList.add("js");
 
-  /* ---- The side-by-side table ---- */
+  /* ---- The two plans side by side ---- */
   const low = run({ aid: SLOTS, target: "lowest" }), close = run({ aid: SLOTS, target: "closest" });
-  const clayton = base.byCounty[COUNTY];
   const dots = Dots.build(counties);
+  const times = reach("closest", low.aidCost) / SLOTS;
   const text = {
-    "dots": ` That is about ${about(dots.length)} dots.`,
-    "rent": `$${num(counties[COUNTY].rent)}`,
-    "clayton": ` About ${share(clayton.over, clayton.renters)} of its renters pay over 30% of income.`,
-    "over-now": `Today it is ${share(base.over, base.renters)}.`,
-    "severe-now": `Today it is ${share(base.severe, base.renters)}.`,
-    "low-over": share(low.over, low.renters), "close-over": share(close.over, close.renters),
-    "low-severe": share(low.severe, low.renters), "close-severe": share(close.severe, close.renters),
-    "low-cost": money(low.aidCost, true), "close-cost": money(close.aidCost, true),
-    "budget": `If each plan had ${money(low.aidCost)} a year.`,
-    "low-reach": about(low.aided), "close-reach": about(reach("closest", low.aidCost))
+    "cost-low": `Costs about ${money(low.aidCost)} a year`,
+    "cost-close": `Costs about ${money(close.aidCost)} a year`,
+    "times": times >= 1.95 && times < 2.3 ? "about twice as many" : `about ${times.toFixed(1)} times as many`
   };
   document.querySelectorAll("[data-n]").forEach(el => { el.textContent = text[el.dataset.n]; });
+  Site.houses($("h-low"), low); Site.houses($("h-close"), close);
+  $("c-close").style.transform = `scaleX(${close.aidCost / low.aidCost})`;
 
   /* ---- What each dot shows at each moment ---- */
-  const { OK, OVER, SEVERE, AID } = Dots;
+  const { REST, HALF, AID } = Dots;
   const today = Dots.states(dots, base, model);
   // Run the model at 51 aid levels from 0 to 50,000, so numbers and dots in between are real results too.
   const STEPS = 50;
@@ -37,23 +32,22 @@
   };
   const paths = { low: path("lowest"), close: path("closest") };
 
-  const finals = { over: share(base.over, base.renters), severe: share(base.severe, base.renters), low: text["low-severe"], close: text["close-severe"] };
+  const of = r => String(inHundred(r.severe, r.renters));
+  const finals = { now: of(base), low: of(low), close: of(close) };
   // Screen readers always get the finished number. The moving one is only for the eye.
   const counters = {};
   document.querySelectorAll("[data-count]").forEach(el => {
-    el.innerHTML = `<span class="sr">${finals[el.dataset.count]}</span><span aria-hidden="true">${finals[el.dataset.count]}</span>`;
-    counters[el.dataset.count] = el.lastChild;
+    const n = finals[el.dataset.count];
+    el.innerHTML = `<span class="sr">${n} in 100 renters</span><span aria-hidden="true">${n}</span><small aria-hidden="true">in 100 renters</small>`;
+    counters[el.dataset.count] = el.children[1];
   });
   const write = (el, s) => { if (el.textContent !== s) el.textContent = s; };
 
-  // stage of color: over = share of over-30% dots shown, severe = same for over-50%, aid = 0 to 1 along one plan
+  // half = how many of the over-half dots have turned red (0 to 1). aid = 0 to 1 along one plan.
   const shown = new Uint8Array(dots.length);
-  function color(over, severe, plan, aid) {
+  function color(half, plan, aid) {
     const step = Math.round(aid * STEPS), at = plan && step > 0 ? paths[plan].at : null;
-    for (let i = 0; i < dots.length; i++) {
-      const s = today[i], turn = dots[i].turn;
-      shown[i] = at && at[i] <= step ? AID : s === SEVERE && turn < severe ? SEVERE : s !== OK && turn < over ? OVER : OK;
-    }
+    for (let i = 0; i < dots.length; i++) shown[i] = at && at[i] <= step ? AID : today[i] === HALF && dots[i].turn < half ? HALF : REST;
     return shown;
   }
 
@@ -65,17 +59,14 @@
       if (!map.measure()) continue;
       map.readColors();
       const k = c.dataset.still, plan = k === "low" || k === "close" ? k : "";
-      map.draw({ shown: color(k === "all" ? 0 : 1, k === "all" || k === "over" ? 0 : 1, plan, plan ? 1 : 0), names: true, plain: k === "all" ? 1 : 0, ...(k === "county" ? { focus: COUNTY, dim: .75 } : {}) });
+      map.draw({ shown: color(k === "all" ? 0 : 1, plan, plan ? 1 : 0), names: k === "all", plain: k === "all" ? 1 : 0 });
     }
   }
 
   /* ---- The live story ---- */
   // Positions are in screens of scrolling. Scenes overlap a little so there is never an empty frame.
-  const END = 13;
-  const T = {
-    s1: [0, 1], s2a: [.55, .9, 1.55, 1.9], s2b: [2.35, 2.75, 3.2, 3.5],
-    s3a: [3.5, 3.8, 4.7, 5], s3b: [5, 5.3, 6.1, 6.4], s4: [6.7, 7.1, 7.7, 8], s5: [8.35, 8.65, 9.9, 10.2], s6: [10.2, 10.5, 13, 14]
-  };
+  const END = 10.5;
+  const T = { s1: [0, 1], s2a: [.55, .9, 1.55, 1.9], s2b: [2.35, 2.75, 3.3, 3.6], s3: [3.6, 3.9, 5.2, 5.5], s4: [5.5, 5.8, 7.3, 7.6], s5: [7.6, 7.9, 10.5, 11.5] };
   const span = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
   const ease = t => t * t * (3 - 2 * t);
   const scenes = Object.keys(T).filter(k => k !== "s1").map(k => ({ el: $(k), t: T[k] }));
@@ -90,14 +81,10 @@
     wide = w > 760;
     top = parseFloat(getComputedStyle(stage).top);
     plate = document.querySelector(".brand").offsetWidth / stage.clientWidth;
-    const all = wide ? map.fit(w * .52, 24, w * .44, h - 90) : map.fit(10, h * .48, w - 20, h * .52 - 54);
-    const c = counties[COUNTY], shape = Dots.outline(c), xs = shape.map(p => p[0]), ys = shape.map(p => p[1]);
-    const cw = Math.max(...xs) - Math.min(...xs), ch = Math.max(...ys) - Math.min(...ys);
-    const box = wide ? { w: w * .42, h: h - 130 } : { w: w - 60, h: h * .5 - 60 };
+    const all = wide ? map.fit(w * .52, 16, w * .44, h - 70) : map.fit(10, h * .5, w - 20, h * .5 - 58);
     views = {
       all,
-      one: { cx: dots[middle].x, cy: dots[middle].y, sx: all.sx, sy: all.sy, k: Math.min(w, h) * (wide ? .27 : .23) / Dots.RADIUS[0] },
-      county: { cx: (Math.max(...xs) + Math.min(...xs)) / 2, cy: (Math.max(...ys) + Math.min(...ys)) / 2, sx: all.sx, sy: all.sy, k: Math.min(box.w / cw, box.h / ch) }
+      one: { cx: dots[middle].x, cy: dots[middle].y, sx: all.sx, sy: all.sy, k: Math.min(w, h) * (wide ? .25 : .22) / Dots.RADIUS[0] }
     };
     story.style.height = `${stage.clientHeight * (END + 1)}px`;
   }
@@ -121,27 +108,20 @@
       el.style.opacity = arrive * (1 - leave);
       el.style.transform = `scale(${.86 + .14 * arrive - .1 * leave})`;
     }
-    late[0].style.opacity = span(p, 9.4, 9.6);
-    late[1].style.opacity = span(p, 11.4, 11.6);
-    key.style.opacity = span(p, 2.6, 2.9);
+    late[0].style.opacity = span(p, 6.9, 7.1);
+    late[1].style.opacity = span(p, 8.9, 9.1);
+    key.style.opacity = span(p, 3.7, 4);
 
-    const over = span(p, 3.6, 4.3), severe = span(p, 5.05, 5.7);
-    const first = span(p, 8.75, 9.55) * (1 - span(p, 10.15, 10.5)), second = span(p, 10.7, 11.45);
-    const plan = p < 10.6 ? "low" : "close", aid = p < 10.6 ? first : second;
-    const pick = (path, t) => { const r = path.results[Math.round(t * STEPS)]; return share(r.severe, r.renters); };
-    write(counters.over, share(base.over * over, base.renters));
-    write(counters.severe, share(base.severe * severe, base.renters));
-    write(counters.low, pick(paths.low, p < 9.6 ? first : 1));
+    const half = span(p, 3.75, 4.6), first = span(p, 6, 6.8) * (1 - span(p, 7.55, 7.9)), second = span(p, 8.1, 8.85);
+    const plan = p < 8 ? "low" : "close", aid = p < 8 ? first : second;
+    const pick = (path, t) => of(path.results[Math.round(t * STEPS)]);
+    write(counters.now, String(Math.round(half * finals.now)));
+    write(counters.low, pick(paths.low, p < 7 ? first : 1));
     write(counters.close, pick(paths.close, second));
-    write($("k0").lastChild, over < 1 ? "Not sorted yet" : "Under 30%");
-    write($("k1").lastChild, severe < 1 ? "Over 30%" : "30% to 50%");
-    $("k0").firstChild.style.background = p < 3.6 ? "var(--ink)" : "";
-    [1, over > 0, severe > 0, aid > 0].forEach((on, i) => { $(`k${i}`).style.opacity = on ? 1 : 0; });
 
-    const out = ease(span(p, 1.5, 2.6)), zoom = ease(span(p, 6.3, 6.95)) * (1 - ease(span(p, 7.75, 8.35)));
-    const o = { shown: color(over, severe, plan, aid), plain: 1 - over };
+    const out = ease(span(p, 1.5, 2.6)), o = { shown: color(half, plan, aid), plain: 1 - half };
     if (p < 2.6) Object.assign(o, { view: between(views.one, views.all, out), only: middle, others: span(p, 1.55, 2.1) });
-    else Object.assign(o, { view: between(views.all, views.county, zoom), names: zoom === 0 && (wide || p < 3.5), focus: COUNTY, dim: (wide ? .82 : .92) * zoom });
+    else Object.assign(o, { view: views.all, names: p < 3.6 });
     map.draw(o);
   }
 

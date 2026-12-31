@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Your rent | RentATL</title>
-<meta name="description" content="See the share of income a household spends on rent today and under each example plan. Nothing you type is sent anywhere.">
-<meta name="theme-color" content="#141111">
+<meta name="description" content="See how much of a household's income goes to rent, and what rental aid would cover. Nothing you type is sent anywhere.">
+<meta name="theme-color" content="#c4122f">
 <meta property="og:title" content="Your rent | RentATL">
-<meta property="og:description" content="See the share of income a household spends on rent today and under each example plan. Nothing you type is sent anywhere.">
+<meta property="og:description" content="See how much of a household's income goes to rent, and what rental aid would cover. Nothing you type is sent anywhere.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="preview.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -27,7 +27,7 @@
   <a class="brand" href="index.html">RentATL</a>
   <nav class="menu" aria-label="Main">
     <a href="index.html">Home</a>
-    <a href="simulator.html">Simulator</a>
+    <a href="simulator.html">Try it</a>
     <a href="your-rent.html" aria-current="page">Your rent</a>
     <a href="who-decides.html">Who decides</a>
   </nav>
@@ -35,35 +35,29 @@
 
 <main id="main">
 <div class="wrap intro">
-  <h1>Your rent</h1>
-  <p class="lede">How much of your income goes to rent? Many housing programs use 30% as the line. Above it, there may be too little left for everything else.</p>
+  <h1>How much goes to rent?</h1>
+  <p class="lede">Nothing you type here is sent anywhere.</p>
 </div>
-
-<section class="wrap split">
+<div class="wrap">
   <form id="mine" class="fields" aria-label="Your income and rent">
-    <label for="inc">Yearly household income, before taxes ($)<input id="inc" type="number" inputmode="numeric" min="0" step="any" autocomplete="off"></label>
-    <label for="rent">Monthly rent and utilities ($)<input id="rent" type="number" inputmode="numeric" min="0" step="any" autocomplete="off"></label>
-    <p class="note"><b>Nothing you type here is sent anywhere.</b> It stays in this browser tab and is forgotten when you close it.</p>
-    <p class="note" id="example">These are example numbers. Change them to yours.</p>
+    <label for="inc">Income a year, before taxes ($)<input id="inc" type="number" inputmode="numeric" min="0" step="any" autocomplete="off"></label>
+    <label for="rent">Rent and utilities a month ($)<input id="rent" type="number" inputmode="numeric" min="0" step="any" autocomplete="off"></label>
   </form>
-  <div class="sign verdict" aria-live="polite" id="verdict"><noscript><p>This page needs JavaScript to do the math.</p></noscript></div>
-</section>
-
-<section class="wrap block" style="padding-top:clamp(56px,8vw,112px)">
-  <h2>The same household under each plan</h2>
-  <p class="lede" id="plan-words" style="margin-top:18px"></p>
-  <p class="keys"><span><i style="background:var(--bar)"></i>Share of income spent on rent</span><span><i style="width:0;height:20px;border-left:2px dashed var(--ink)"></i>30% line</span></p>
-  <div id="compare" class="rows lined"></div>
-  <p class="note" id="compare-note" style="margin-top:20px"></p>
-  <p style="margin-top:28px"><a class="button" href="simulator.html">Change my plan</a></p>
-</section>
+  <p class="note" id="example">These are example numbers. Change them to yours.</p>
+  <section class="panel answer">
+    <noscript><p>This page needs JavaScript to do the math.</p></noscript>
+    <h2 id="says" aria-live="polite"></h2>
+    <div class="slice" id="slice" aria-hidden="true" hidden><i></i><span>30% of income</span></div>
+    <p class="lede" id="more" aria-live="polite"></p>
+  </section>
+</div>
 </main>
 
 <footer class="foot">
   <div class="wrap">
     <div>
       <p>Made by Sumedha Annepu. Contact: <a href="mailto:sumedhaannepu@gmail.com">sumedhaannepu@gmail.com</a> or <a href="mailto:aadityasai.kalyankar@gmail.com">aadityasai.kalyankar@gmail.com</a></p>
-      <p>Results are estimates for comparing choices. Built with AI assistance.</p>
+      <p>Results are estimates. Built with AI assistance.</p>
     </div>
     <div class="links"><a href="method.html">Method and sources</a></div>
   </div>
