@@ -96,3 +96,12 @@ const Site = (() => {
   return { NONE, LIMITS, PRESETS, counties, model, clean, load, save, toLink, fromLink, describe, run, base, same, reach, num, about, share, money };
 })();
 if (typeof module !== "undefined") module.exports = Site;
+else if (!document.body.classList.contains("home") && "IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  // Sections below the first screen fade in once as they arrive.
+  const seen = new IntersectionObserver(list => list.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.replace("wait", "came"); seen.unobserve(e.target); }
+  }), { rootMargin: "0px 0px -8% 0px" });
+  document.querySelectorAll(".block,.level,.facts>section").forEach(el => {
+    if (el.getBoundingClientRect().top > innerHeight) { el.classList.add("wait"); seen.observe(el); }
+  });
+}

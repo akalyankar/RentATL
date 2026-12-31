@@ -98,6 +98,13 @@ assert.strictEqual(Site.fromLink("#main"), null);
 assert.deepStrictEqual(Site.fromLink("#aid=1e99&homes=abc&pay=-4&fall=9&first=<script>"), { ...Site.NONE, aid: Site.LIMITS.aid });
 assert(!/inc|rent/.test(Site.toLink(Site.PRESETS.mix.plan)));
 
+// The row that carries the main idea is on the home page and is never hidden by the stylesheet.
+assert(home.includes('<tr class="key">') && home.includes('data-n="close-severe"'));
+assert(!/(^|[,}\s])\.key\s*(,[^{]*)?\{[^}]*display:none/m.test(read("styles.css")), "the over-50% row must stay visible");
+// The installed app's icons exist, and results are never called predictions.
+for (const i of JSON.parse(read("site.webmanifest")).icons) assert(fs.existsSync(path.join(__dirname, i.src)), i.src);
+for (const f of pages) assert(!/predict/i.test(read(f)), `${f}: say "estimate"`);
+
 // Bills may only move the model's own sliders, within the sliders' limits.
 const BILLS = require("./bills.js"), limits = Site.LIMITS;
 for (const b of BILLS) {

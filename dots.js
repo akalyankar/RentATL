@@ -102,7 +102,10 @@ const Dots = (() => {
       return { cx: BOX.x + BOX.w / 2, cy: BOX.y + BOX.h / 2, sx: l + fw / 2, sy: t + fh / 2, k };
     };
 
-    // o: shown (color per dot), view, names, chosen, focus (county), dim, only (dot), others
+    // Blend two #rrggbb colors.
+    const blend = (a, b, t) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - t) + parseInt(b.substr(i, 2), 16) * t).toString(16).padStart(2, "0")).join("");
+
+    // o: plain (1 = dots not sorted yet, drawn in the text color), shown (color per dot), view, names, chosen, focus (county), dim, only (dot), others
     function draw(o) {
       const v = o.view || fit(), k = v.k, ox = v.sx - v.cx * k, oy = v.sy - v.cy * k;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -119,7 +122,7 @@ const Dots = (() => {
         ctx.globalAlpha = alpha;
         for (let s = 0; s < 4; s++) {
           const r = RADIUS[s] * k, small = r * ratio < 1.4;
-          ctx.fillStyle = ink.dots[s];
+          ctx.fillStyle = s === OK && o.plain ? blend(ink.dots[OK], ink.ink, o.plain) : ink.dots[s];
           ctx.beginPath();
           for (let i = 0; i < dots.length; i++) {
             if (o.shown[i] !== s || !test(i)) continue;

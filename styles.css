@@ -85,12 +85,41 @@ a{color:var(--hot);text-underline-offset:3px}
 .seg input:focus-visible+span,.seg button:focus-visible{outline:3px solid var(--hot);outline-offset:3px;z-index:1}
 .seg label:hover input:not(:checked)+span,.seg button:not([aria-pressed=true]):hover{text-decoration:underline;text-underline-offset:4px}
 
-/* Home */
+/* Home. Without the scroll story, scenes simply stack, each with a still picture. */
+.live-only,.story-key{display:none}
+.js:not(.live) .stage{display:flex;flex-direction:column}.js:not(.live) .scene{width:100%;order:2}.js:not(.live) #s2a,.js:not(.live) #s2b{order:0}
+.js:not(.live) .story-key{display:block;order:1;width:100%;max-width:1240px;margin:40px auto 0;padding-inline:max(4vw,16px)}
 .hero{min-height:calc(100svh - var(--top));display:grid;grid-template-rows:1fr auto;padding:clamp(34px,5vw,72px)}
 .hero h1{font-size:clamp(48px,min(17.4vw,24svh),280px);line-height:.84;align-self:center}
 .hero-foot{display:flex;justify-content:space-between;align-items:end;gap:20px 48px;flex-wrap:wrap;margin-top:24px}
 .hero-foot p{margin:0}
 .hero-foot a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.scene{max-width:1240px;margin-inline:auto;padding:clamp(48px,7vw,96px) max(4vw,16px) 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);align-items:center}
+.scene h2{font-size:clamp(38px,5.4vw,80px);line-height:.92}
+.scene .words>p{font-size:clamp(18px,1.7vw,23px);line-height:1.4;margin:16px 0 0;max-width:30em}
+.scene .words>.huge{font:700 clamp(92px,min(17vw,30svh),250px)/.8 var(--sign);letter-spacing:-.02em;margin:0 0 .12em -.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scene h2+.huge{margin-top:.16em!important}
+.scene .words>.huge.second{font-size:clamp(64px,min(10vw,18svh),150px)}
+.scene .giant{font-size:clamp(84px,min(15vw,27svh),230px);line-height:.8;text-transform:uppercase}
+.scene .words>.step-name{font-weight:600;margin:0 0 10px}
+.huge:empty{display:none}
+.late strong{display:block;font:700 clamp(38px,4.5vw,70px)/.95 var(--sign);margin:.1em 0 .18em}
+.still{display:block;width:100%;aspect-ratio:612/768;max-height:560px}
+html:not(.js) .still{display:none}
+
+/* The scroll story. home.js adds .live when motion is allowed and the screen is tall enough. */
+.live .top{position:sticky;top:0}
+.live .live-only,.live .story-key{display:block}.live .still{display:none}
+.live .stage{position:sticky;top:var(--top);height:calc(100svh - var(--top));overflow:hidden}
+.live #story-map{position:absolute;inset:0;width:100%;height:100%}
+.live .hero,.live .scene{position:absolute;inset:0;will-change:transform,opacity}
+.live .hero{min-height:0;transform-origin:0 0;z-index:3}
+.live .scene{display:flex;align-items:center;padding-block:0 60px;opacity:0;pointer-events:none;transform-origin:20% 50%}
+.live .words{width:50%}
+.live #s4 .words{width:46%}
+.live .story-key{position:absolute;left:0;right:0;bottom:0;opacity:0;padding:12px max(4vw,16px) 14px;pointer-events:none;will-change:opacity}
+.story-key ul{list-style:none;display:flex;flex-wrap:wrap;gap:4px 24px;margin:0;padding:0}.story-key li{display:flex;align-items:center;gap:8px;margin:0;font-size:16px;font-weight:500}.story-key p{margin:2px 0 0;font-size:15px;color:var(--mute)}
+.live .story-key ul,.live .story-key p{max-width:1152px;margin-inline:auto}
 .versus{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:clamp(32px,5vw,64px)}
 .versus th,.versus td{text-align:left;vertical-align:top;padding:20px 20px 22px 0;border-top:1px solid var(--line)}
 .versus thead td,.versus thead th{border-top:0;padding-bottom:18px}
@@ -214,6 +243,9 @@ select,input[type=number],#by-hand{min-height:50px;padding:8px 12px;font:600 19p
 .foot p{margin:0;font-size:16px}.foot a{color:#fff}
 .foot .links a{font:600 21px/1 var(--sign)}
 
+/* Sections lower on a page fade in once */
+.wait{opacity:0}.came{opacity:1;transition:opacity .5s ease-out}
+
 /* Short fade between pages, where the browser supports it */
 @view-transition{navigation:auto}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}
@@ -238,6 +270,15 @@ select,input[type=number],#by-hand{min-height:50px;padding:8px 12px;font:600 19p
   .results dt{font-size:13px;line-height:1.15}.results dd.sub{font-size:12px;line-height:1.2;margin-top:2px}
   .results dd.val{font-size:25px}
   .hero{min-height:calc(100svh - var(--top) - 60px)}
+  .scene{grid-template-columns:minmax(0,1fr)}
+  .live .stage{height:calc(100svh - var(--top) - 60px)}
+  .live .scene{align-items:flex-start;padding:22px 16px 0;transform-origin:0 0}
+  .live .words,.live #s4 .words{width:100%}
+  .live .scene h2{font-size:clamp(30px,9vw,44px)}.live .scene .giant{font-size:clamp(70px,23vw,110px)}
+  .live .scene .words>.huge{font-size:clamp(76px,min(25vw,16svh),120px);margin-bottom:8px}.live .scene .words>.huge.second{font-size:clamp(54px,16vw,76px)}
+  .live .scene .words>p:not(.huge){font-size:15px;line-height:1.35;margin-top:6px}.live .late strong{font-size:clamp(28px,8.6vw,42px);margin:0 0 2px}
+  .live .scene .words>p.step-name{margin:0 0 4px}
+  .story-key ul{gap:0 12px}.story-key li{font-size:13px;gap:5px}.story-key .dot{width:10px;height:10px}.story-key p{font-size:12px}.live .story-key{padding-block:6px 8px}
   .choose{grid-template-columns:minmax(0,1fr)}.choose .button{width:100%}
   .versus thead tr,.versus tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
   .versus thead td{display:none}.versus thead th{padding:0 0 14px}
@@ -252,4 +293,4 @@ select,input[type=number],#by-hand{min-height:50px;padding:8px 12px;font:600 19p
 }
 @media(max-width:560px){.dotmap{grid-template-columns:minmax(0,1fr)}.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.legend>div:nth-child(2){border-top:0}.steps{margin-left:0;width:100%}.step{flex:1}}
 @media(prefers-reduced-motion:reduce){*,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important}}
-@media print{.top .menu,.foot .links,.skip{display:none}.top{position:static}body{padding:0;font-size:12pt}}
+@media print{.wait{opacity:1}.foot,.brand{background:none;color:#000;border:0}.foot a{color:#000}.brand{padding-left:0;margin-left:0}.top{background:none;border-bottom:3px solid #000}.top .menu,.story-key{display:none}:root{color-scheme:light}.brief-text{max-width:none}.brief-text a::after{content:" (" attr(href) ")";font-size:10pt}h2,h3{break-after:avoid}.top .menu,.foot .links,.skip{display:none}.top{position:static}body{padding:0;font-size:12pt}}
